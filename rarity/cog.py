@@ -131,7 +131,7 @@ class Rarity(commands.Cog):
         interaction: discord.Interaction["BallsDexBot"],
         countryball: BallEnabledTransform | None = None,
         special: SpecialEnabledTransform | None = None,
-        tier: int | None = None,
+        tier: float | None = None,
         specials: bool = False,
         reverse: bool = False,
     ):
@@ -240,9 +240,9 @@ class Rarity(commands.Cog):
                 )
                 return
 
-rarity_to_collectibles = {}
-for c in enabled_collectibles:
-    rarity_to_collectibles.setdefault(c.rarity, []).append(c)
+            rarity_to_collectibles = {}
+            for c in enabled_collectibles:
+                rarity_to_collectibles.setdefault(c.rarity, []).append(c)
 
             if countryball:
                 target_ball = countryball
@@ -253,10 +253,10 @@ for c in enabled_collectibles:
                     )
                     return
 
-               rarity_value = target_ball.rarity
+                rarity_value = target_ball.rarity
                 collectible_name = f"\u200b ⋄ {self.bot.get_emoji(target_ball.emoji_id) or 'N/A'} {target_ball.country}"
 
-               text = f"# {balls_rarity_list_title}\n### ∥ {rarity_value}\n{collectible_name}\n"
+                text = f"# {balls_rarity_list_title}\n### ∥ {rarity_value}\n{collectible_name}\n"
                 view = discord.ui.LayoutView()
                 container = discord.ui.Container()
                 text_display = discord.ui.TextDisplay(text)
@@ -265,20 +265,24 @@ for c in enabled_collectibles:
                 await interaction.followup.send(view=view)
                 return
 
-if tier:
-    if tier not in rarity_to_collectibles:
-        await interaction.followup.send(f"Rarity {tier} does not exist.", ephemeral=True)
-        return
+            if tier is not None:
+                if tier not in rarity_to_collectibles:
+                    await interaction.followup.send(
+                        f"Rarity {tier} does not exist.", ephemeral=True
+                    )
+                    return
+
                 filtered_collectibles = rarity_to_collectibles[tier]
 
                 names = "".join(
                     f"\u200b ⋄ {self.bot.get_emoji(c.emoji_id) or 'N/A'} {c.country}\n"
                     for c in filtered_collectibles
                 )
+
                 await self._send_text_menu(
                     interaction,
-                    f"{balls_rarity_list_title} - T{tier}",
-                    [(f"∥ T{tier}", names)],
+                    f"{balls_rarity_list_title} - {tier}",
+                    [(f"∥ {tier}", names)],
                 )
                 return
 
@@ -291,7 +295,8 @@ if tier:
             for i in sorted_rarities:
                 collectibles = rarity_to_collectibles[i]
                 names = "\n".join(
-                    f"\u200b ⋄ {self.bot.get_emoji(c.emoji_id) or 'N/A'} {c.country}" for c in collectibles
+                    f"\u200b ⋄ {self.bot.get_emoji(c.emoji_id) or 'N/A'} {c.country}"
+                    for c in collectibles
                 )
 
                 if len(names) > 1024:
@@ -303,26 +308,24 @@ if tier:
                         line_length = len(line)
 
                         if current_length + line_length > 1024:
-                            chunk_text = "".join(current_chunk)
-                            all_entries.append((f"∥ T{i}", chunk_text))
-                            current_chunk = [line]
-                            current_length = line_length
-                        else:
-                            current_chunk.append(line)
-                            current_length += line_length
+                            all_entries.append((f"∥ {i}", "".join(current_chunk)))
+                            current_chunk = []
+                            current_length = 0
+
+                        current_chunk.append(line)
+                        current_length += line_length
 
                     if current_chunk:
-                        chunk_text = "".join(current_chunk)
-                        all_entries.append((f"∥ T{i}", chunk_text))
+                        all_entries.append((f"∥ {i}", "".join(current_chunk)))
                 else:
-                   all_entries.append((f"∥ {i}", chunk_text))
+                    all_entries.append((f"∥ {i}", names))
 
             if not all_entries:
                 await interaction.followup.send("No rarity data available.", ephemeral=True)
                 return
 
             await self._send_text_menu(interaction, balls_rarity_list_title, all_entries)
-
+            
         except Exception:
             log.exception("Error building rarity list")
             raise
