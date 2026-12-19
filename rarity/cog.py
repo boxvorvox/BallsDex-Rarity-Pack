@@ -253,14 +253,10 @@ for c in enabled_collectibles:
                     )
                     return
 
-                if max_rarity > min_rarity:
-                    tier_num = int((target_ball.rarity - min_rarity) * multiplier + 1.5)
-                else:
-                    tier_num = 1
-                tier_num = max(1, tier_num)
+               rarity_value = target_ball.rarity
                 collectible_name = f"\u200b ⋄ {self.bot.get_emoji(target_ball.emoji_id) or 'N/A'} {target_ball.country}"
 
-                text = f"# {balls_rarity_list_title}\n### ∥ T{tier_num}\n{collectible_name}\n"
+               text = f"# {balls_rarity_list_title}\n### ∥ {rarity_value}\n{collectible_name}\n"
                 view = discord.ui.LayoutView()
                 container = discord.ui.Container()
                 text_display = discord.ui.TextDisplay(text)
@@ -269,11 +265,10 @@ for c in enabled_collectibles:
                 await interaction.followup.send(view=view)
                 return
 
-            if tier:
-                if tier not in rarity_to_collectibles:
-                    await interaction.followup.send(f"T{tier} does not exist.", ephemeral=True)
-                    return
-
+if tier:
+    if tier not in rarity_to_collectibles:
+        await interaction.followup.send(f"Rarity {tier} does not exist.", ephemeral=True)
+        return
                 filtered_collectibles = rarity_to_collectibles[tier]
 
                 names = "".join(
@@ -320,7 +315,7 @@ for c in enabled_collectibles:
                         chunk_text = "".join(current_chunk)
                         all_entries.append((f"∥ T{i}", chunk_text))
                 else:
-                    all_entries.append((f"∥ T{i}", names))
+                   all_entries.append((f"∥ {i}", chunk_text))
 
             if not all_entries:
                 await interaction.followup.send("No rarity data available.", ephemeral=True)
